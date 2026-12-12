@@ -144,6 +144,13 @@ async def db_session() -> AsyncGenerator[AsyncSession]:
 
 
 @pytest.fixture
+async def other_db_session() -> AsyncGenerator[AsyncSession]:
+    """同時実行（別リクエスト）を再現するための、db_session とは別の非同期セッション"""
+    async with _new_session_factory()() as session:
+        yield session
+
+
+@pytest.fixture
 def client() -> Generator:
     from fastapi.testclient import TestClient
 

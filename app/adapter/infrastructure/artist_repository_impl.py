@@ -8,6 +8,7 @@ from app.application.exceptions.application_error import (
     ApplicationError,
     ApplicationErrorCode,
 )
+from app.contexts.artist.artist_error import ArtistDuplicateNameError, ArtistErrorCode
 from app.contexts.artist.artist_models import Artist, ArtistName
 from app.contexts.artist.artist_repository import ArtistRepository
 
@@ -36,25 +37,37 @@ class ArtistRepositoryImpl(ArtistRepository):
         """アーティストを永続化するための具体的な実装
 
         Description:
-        - 重複チェックはユースケースで事前に行う。
-          同時登録などで DB の制約に違反した場合は、最後の安全網として
-          ApplicationError（DATA_INTEGRITY_VIOLATION, 500）に変換する。
-          DB ドライバ非依存とするため、違反した制約の種類までは判別しない。
+        - 重複チェックはユースケースで事前に行う
+        - 事前チェック後に他のリクエストが同名を登録した場合（同時登録の競合）は、
+          DB のユニーク制約違反になる。DB ドライバ固有の例外を見ずに原因を判別するため、
+          flush を SAVEPOINT 内で行い、違反時は SAVEPOINT までロールバックしてから
+          同名の存在を再確認する
+          - 同名が存在する: ArtistDuplicateNameError（業務例外, 409）
+          - それ以外の制約違反: ApplicationError（DATA_INTEGRITY_VIOLATION, 500）
+        - 再確認で競合相手の登録が見えることは、分離レベルが READ COMMITTED
+          （PostgreSQL の既定）であることを前提とする
 
         Args:
         - artist: Artist - 永続化するアーティストのドメインモデル
 
         Returns:
         - Artist: 永続化されたアーティストのドメインモデル
+
+        Raises:
+        - ArtistDuplicateNameError: 同時登録によりアーティスト名が重複した場合
+        - ApplicationError: その他の DB 整合性制約に違反した場合
         """
         artist_entity = ArtistEntity(
             artist_name=artist.artist_name.value,
             unit_name=artist.unit_name,
         )
-        self.db.add(artist_entity)
         try:
-            await self.db.flush()
+            async with self.db.begin_nested():
+                self.db.add(artist_entity)
+                await self.db.flush()
         except IntegrityError as e:
+            if await self.exists_by_artist_name(artist.artist_name):
+                raise ArtistDuplicateNameError(ArtistErrorCode.DUPLICATE_NAME) from e
             raise ApplicationError(
                 ApplicationErrorCode.DATA_INTEGRITY_VIOLATION,
                 detail="artists への登録で DB の整合性制約に違反しました",
