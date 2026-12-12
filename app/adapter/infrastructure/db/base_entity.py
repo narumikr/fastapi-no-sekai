@@ -11,10 +11,9 @@ class Base(DeclarativeBase):
 
 
 class BaseEntity(Base):
-    __abstract__ = True
-
     """ORM エンティティの基底クラス
 
+    Attributes:
     - created_at: 作成日時
     - created_by: 作成者
     - last_updated_at: 最終更新日時
@@ -23,6 +22,8 @@ class BaseEntity(Base):
     - deleted_by: 削除者
     - version: 楽観ロックのバージョン番号
     """
+
+    __abstract__ = True
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False

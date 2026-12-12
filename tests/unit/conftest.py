@@ -28,3 +28,9 @@ def app_caplog(
     finally:
         app_logger.removeHandler(caplog.handler)
         app_logger.propagate = original_propagate
+
+
+@pytest.fixture
+def anyio_backend() -> str:
+    """非同期テスト（`pytest.mark.anyio`）で使うイベントループ実装"""
+    return "asyncio"
