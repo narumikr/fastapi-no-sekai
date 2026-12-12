@@ -6,7 +6,7 @@ from datetime import datetime
 class AuditModel:
     """監査情報モデルクラス
 
-    Arguments:
+    Attributes:
     - created_at: 作成日時
     - created_by: 作成者
     - last_updated_at: 最終更新日時
@@ -23,7 +23,7 @@ class AuditModel:
 class MetaModel(AuditModel):
     """メタモデルクラス
 
-    Arguments:
+    Attributes:
     - created_at: 作成日時
     - created_by: 作成者
     - last_updated_at: 最終更新日時

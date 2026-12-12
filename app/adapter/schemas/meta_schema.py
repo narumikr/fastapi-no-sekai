@@ -6,7 +6,7 @@ from pydantic import BaseModel
 class AuditInfo(BaseModel):
     """監査用のレスポンスモデル
 
-    Arguments:
+    Attributes:
     - created_at: 作成日時
     - created_by: 作成者
     - last_updated_at: 最終更新日時
@@ -22,7 +22,7 @@ class AuditInfo(BaseModel):
 class MetaInfo(AuditInfo):
     """メタ用のレスポンスモデル
 
-    Arguments:
+    Attributes:
     - deleted_at: 削除日時
     - deleted_by: 削除者
     - version: 楽観ロックのバージョン番号

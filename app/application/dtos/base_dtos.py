@@ -6,7 +6,7 @@ from datetime import datetime
 class AuditDto:
     """監査情報DTOクラス
 
-    Arguments:
+    Attributes:
     - created_at: 作成日時
     - created_by: 作成者
     - last_updated_at: 最終更新日時
@@ -21,9 +21,9 @@ class AuditDto:
 
 @dataclass(frozen=True)
 class MetaDto(AuditDto):
-    """DTOの基底クラス
+    """メタ情報DTOクラス（監査情報に論理削除・楽観ロックの情報を加えたもの）
 
-    Arguments:
+    Attributes:
     - deleted_at: 削除日時
     - deleted_by: 削除者
     - version: 楽観ロックのバージョン番号
