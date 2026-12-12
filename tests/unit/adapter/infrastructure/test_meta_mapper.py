@@ -1,7 +1,7 @@
 from datetime import UTC, datetime, timedelta, timezone
 
 from app.adapter.infrastructure.db.artist_entity import ArtistEntity
-from app.adapter.mappers.meta_mapper import MetaMapper
+from app.adapter.infrastructure.db.meta_mapper import MetaMapper
 
 _JST = timezone(timedelta(hours=9))
 

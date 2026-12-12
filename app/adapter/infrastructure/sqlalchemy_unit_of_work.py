@@ -1,7 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.adapter.infrastructure.artist_repository_impl import ArtistRepositoryImpl
-from app.application.unit_of_work import UnitOfWork
+from app.application.unit_of_work.unit_of_work import UnitOfWork
 
 
 class SqlAlchemyUnitOfWork(UnitOfWork):

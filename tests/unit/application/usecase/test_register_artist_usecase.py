@@ -3,12 +3,12 @@ from datetime import datetime
 
 import pytest
 
-from app.application.commands.artist_command import CreateArtistCommand
-from app.application.unit_of_work import UnitOfWork
-from app.application.usecases.artist_usecase import ArtistUseCase
-from app.contexts.artist.artist_models import Artist, ArtistName
+from app.application.dto.register_artist_command import RegisterArtistCommand
+from app.application.unit_of_work.unit_of_work import UnitOfWork
+from app.application.usecase.register_artist_usecase import RegisterArtistUsecase
+from app.contexts.artist.artist_model import Artist, ArtistName
 from app.contexts.artist.artist_repository import ArtistRepository
-from app.contexts.shared.meta_models import MetaModel
+from app.contexts.shared.meta_model import MetaModel
 
 _SAVED_ID = 42
 
@@ -54,14 +54,14 @@ class _FakeUnitOfWork(UnitOfWork):
         self.rollback_called = True
 
 
-class TestCreateArtistUseCaseLogging:
+class TestRegisterArtistUsecaseLogging:
     async def test_登録開始時に_INFO_ログが出力される(
         self, app_caplog: pytest.LogCaptureFixture
     ):
-        usecase = ArtistUseCase(_FakeUnitOfWork())
-        command = CreateArtistCommand(artist_name="Leo/need", unit_name="Leo/need")
+        usecase = RegisterArtistUsecase(_FakeUnitOfWork())
+        command = RegisterArtistCommand(artist_name="Leo/need", unit_name="Leo/need")
 
-        await usecase.create_artist_usecase(command)
+        await usecase.execute(command)
 
         start_logs = [
             r
@@ -75,10 +75,10 @@ class TestCreateArtistUseCaseLogging:
     async def test_登録完了時に_保存された_ID_を含む_INFO_ログが出力される(
         self, app_caplog: pytest.LogCaptureFixture
     ):
-        usecase = ArtistUseCase(_FakeUnitOfWork())
-        command = CreateArtistCommand(artist_name="Leo/need")
+        usecase = RegisterArtistUsecase(_FakeUnitOfWork())
+        command = RegisterArtistCommand(artist_name="Leo/need")
 
-        await usecase.create_artist_usecase(command)
+        await usecase.execute(command)
 
         complete_logs = [
             r
@@ -92,10 +92,10 @@ class TestCreateArtistUseCaseLogging:
     async def test_開始ログにユニット名も含まれる(
         self, app_caplog: pytest.LogCaptureFixture
     ):
-        usecase = ArtistUseCase(_FakeUnitOfWork())
-        command = CreateArtistCommand(artist_name="星乃一歌", unit_name="Leo/need")
+        usecase = RegisterArtistUsecase(_FakeUnitOfWork())
+        command = RegisterArtistCommand(artist_name="星乃一歌", unit_name="Leo/need")
 
-        await usecase.create_artist_usecase(command)
+        await usecase.execute(command)
 
         start_msg = next(
             r.getMessage()
@@ -110,11 +110,11 @@ class TestCreateArtistUseCaseLogging:
     ):
         from app.contexts.artist.artist_error import ArtistValidationError
 
-        usecase = ArtistUseCase(_FakeUnitOfWork())
-        command = CreateArtistCommand(artist_name="")
+        usecase = RegisterArtistUsecase(_FakeUnitOfWork())
+        command = RegisterArtistCommand(artist_name="")
 
         with pytest.raises(ArtistValidationError):
-            await usecase.create_artist_usecase(command)
+            await usecase.execute(command)
 
         complete_logs = [
             r
@@ -124,17 +124,15 @@ class TestCreateArtistUseCaseLogging:
         assert complete_logs == []
 
 
-class TestCreateArtistUseCaseDuplicateName:
+class TestRegisterArtistUsecaseDuplicateName:
     async def test_同名のアーティストが存在するとき重複例外が発生し保存されない(self):
         from app.contexts.artist.artist_error import ArtistDuplicateNameError
 
         uow = _FakeUnitOfWork(existing_names={"Leo/need"})
-        usecase = ArtistUseCase(uow)
+        usecase = RegisterArtistUsecase(uow)
 
         with pytest.raises(ArtistDuplicateNameError):
-            await usecase.create_artist_usecase(
-                CreateArtistCommand(artist_name="Leo/need")
-            )
+            await usecase.execute(RegisterArtistCommand(artist_name="Leo/need"))
 
         assert uow.artists.save_called is False
         assert uow.commit_called is False
@@ -142,9 +140,9 @@ class TestCreateArtistUseCaseDuplicateName:
 
     async def test_同名のアーティストが存在しないとき保存してコミットされる(self):
         uow = _FakeUnitOfWork(existing_names={"MORE MORE JUMP!"})
-        usecase = ArtistUseCase(uow)
+        usecase = RegisterArtistUsecase(uow)
 
-        await usecase.create_artist_usecase(CreateArtistCommand(artist_name="Leo/need"))
+        await usecase.execute(RegisterArtistCommand(artist_name="Leo/need"))
 
         assert uow.artists.save_called is True
         assert uow.commit_called is True

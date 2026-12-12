@@ -3,8 +3,8 @@ from datetime import UTC, datetime
 import pytest
 
 from app.contexts.artist.artist_error import ArtistValidationError
-from app.contexts.artist.artist_models import Artist, ArtistId, ArtistName
-from app.contexts.shared.meta_models import MetaModel
+from app.contexts.artist.artist_model import Artist, ArtistId, ArtistName
+from app.contexts.shared.meta_model import MetaModel
 
 
 def _meta() -> MetaModel:

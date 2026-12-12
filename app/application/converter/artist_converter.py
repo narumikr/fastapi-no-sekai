@@ -1,10 +1,10 @@
-from app.application.dtos.artist_dtos import ArtistDto
-from app.application.dtos.base_dtos import MetaDto
-from app.application.exceptions.application_error import (
+from app.application.dto.artist_dto import ArtistDto
+from app.application.dto.meta_dto import MetaDto
+from app.application.exception.application_error import (
     ApplicationError,
     ApplicationErrorCode,
 )
-from app.contexts.artist.artist_models import Artist
+from app.contexts.artist.artist_model import Artist
 
 
 class ArtistConverter:

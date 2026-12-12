@@ -4,9 +4,9 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.adapter.infrastructure.artist_repository_impl import ArtistRepositoryImpl
-from app.application.exceptions.application_error import ApplicationError
+from app.application.exception.application_error import ApplicationError
 from app.contexts.artist.artist_error import ArtistDuplicateNameError
-from app.contexts.artist.artist_models import Artist, ArtistName
+from app.contexts.artist.artist_model import Artist, ArtistName
 
 pytestmark = pytest.mark.anyio
 

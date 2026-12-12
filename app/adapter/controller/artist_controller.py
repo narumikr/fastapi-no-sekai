@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends
 
-from app.adapter.dependencies import get_artist_usecase
-from app.adapter.mappers.artist_mapper import ArtistMapper
-from app.adapter.schemas.artist_schema import ArtistResponse, CreateArtistRequest
-from app.application.usecases.artist_usecase import ArtistUseCase
+from app.adapter.dependency.artist_dependency import get_register_artist_usecase
+from app.adapter.mapper.artist_mapper import ArtistMapper
+from app.adapter.schema.artist_schema import ArtistResponse, CreateArtistRequest
+from app.application.usecase.register_artist_usecase import RegisterArtistUsecase
 
 router = APIRouter()
 
@@ -11,7 +11,7 @@ router = APIRouter()
 @router.post("", response_model=ArtistResponse, status_code=201)
 async def create_artist(
     request: CreateArtistRequest,
-    usecase: ArtistUseCase = Depends(get_artist_usecase),
+    usecase: RegisterArtistUsecase = Depends(get_register_artist_usecase),
 ) -> ArtistResponse:
     """新規アーティストの登録エンドポイント
 
@@ -21,7 +21,7 @@ async def create_artist(
     Returns:
     - ArtistResponse: 作成されたアーティストの情報を含むレスポンス
     """
-    command = ArtistMapper.to_create_command(request)
-    artist_dto = await usecase.create_artist_usecase(command)
+    command = ArtistMapper.to_register_command(request)
+    artist_dto = await usecase.execute(command)
 
     return ArtistMapper.to_artist_response(artist_dto)

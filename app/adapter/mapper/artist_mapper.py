@@ -1,16 +1,16 @@
-from app.adapter.schemas.artist_schema import ArtistResponse, CreateArtistRequest
-from app.adapter.schemas.meta_schema import MetaInfo
-from app.application.commands.artist_command import CreateArtistCommand
-from app.application.dtos.artist_dtos import ArtistDto
+from app.adapter.schema.artist_schema import ArtistResponse, CreateArtistRequest
+from app.adapter.schema.meta_schema import MetaInfo
+from app.application.dto.artist_dto import ArtistDto
+from app.application.dto.register_artist_command import RegisterArtistCommand
 
 
 class ArtistMapper:
     """APIリクエストから内部DTOへの変換などインバウンドマッピングを行うクラス"""
 
     @staticmethod
-    def to_create_command(request: CreateArtistRequest) -> CreateArtistCommand:
+    def to_register_command(request: CreateArtistRequest) -> RegisterArtistCommand:
         """APIリクエストをアーティストの内部DTOに変換"""
-        return CreateArtistCommand(
+        return RegisterArtistCommand(
             artist_name=request.artist_name,
             unit_name=request.unit_name,
         )

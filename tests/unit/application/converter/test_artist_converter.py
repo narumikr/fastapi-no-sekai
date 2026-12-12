@@ -1,8 +1,8 @@
 import pytest
 
-from app.application.converters.artist_converter import ArtistConverter
-from app.application.exceptions.application_error import ApplicationError
-from app.contexts.artist.artist_models import Artist
+from app.application.converter.artist_converter import ArtistConverter
+from app.application.exception.application_error import ApplicationError
+from app.contexts.artist.artist_model import Artist
 
 
 class TestToArtistDto:

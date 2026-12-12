@@ -1,30 +1,31 @@
 import logging
 
-from app.application.commands.artist_command import CreateArtistCommand
-from app.application.converters.artist_converter import ArtistConverter
-from app.application.dtos.artist_dtos import ArtistDto
-from app.application.unit_of_work import UnitOfWork
-from app.contexts.artist.artist_models import Artist
+from app.application.converter.artist_converter import ArtistConverter
+from app.application.dto.artist_dto import ArtistDto
+from app.application.dto.register_artist_command import RegisterArtistCommand
+from app.application.unit_of_work.unit_of_work import UnitOfWork
+from app.contexts.artist.artist_model import Artist
 from app.contexts.artist.artist_service import ArtistService
 
 logger = logging.getLogger(__name__)
 
 
-class ArtistUseCase:
-    """アーティストに関するユースケースを定義するクラス
+class RegisterArtistUsecase:
+    """新規アーティストの登録ユースケース
 
     Description:
-    - create_artist_usecase: 新規アーティストの登録
+    - 1 業務目的 = 1 クラスとし、処理は `execute` に実装する
+    - Repository へは Unit of Work 経由でアクセスする
     """
 
     def __init__(self, unit_of_work: UnitOfWork):
         self.unit_of_work = unit_of_work
 
-    async def create_artist_usecase(self, artist: CreateArtistCommand) -> ArtistDto:
-        """新規アーティストの登録ユースケース
+    async def execute(self, command: RegisterArtistCommand) -> ArtistDto:
+        """新規アーティストを登録する
 
         Args:
-        - artist: CreateArtistCommand - 登録するアーティストのコマンド
+        - command: RegisterArtistCommand - 登録するアーティストのコマンド
 
         Returns:
         - ArtistDto: 登録されたアーティストのDTO
@@ -35,12 +36,12 @@ class ArtistUseCase:
         """
         logger.info(
             "アーティスト登録を開始します: artist_name=%s unit_name=%s",
-            artist.artist_name,
-            artist.unit_name,
+            command.artist_name,
+            command.unit_name,
         )
         new_artist = Artist.create_new_artist(
-            artist_name=artist.artist_name,
-            unit_name=artist.unit_name,
+            artist_name=command.artist_name,
+            unit_name=command.unit_name,
         )
         async with self.unit_of_work as uow:
             is_name_taken = await uow.artists.exists_by_artist_name(

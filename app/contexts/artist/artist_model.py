@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 from app.contexts.artist.artist_error import ArtistErrorCode, ArtistValidationError
-from app.contexts.shared.meta_models import MetaModel
+from app.contexts.shared.meta_model import MetaModel
 
 ARTIST_NAME_MAX_LENGTH = 50
 

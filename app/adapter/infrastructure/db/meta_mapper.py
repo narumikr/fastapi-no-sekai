@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 
 from app.adapter.infrastructure.db.base_entity import BaseEntity
-from app.contexts.shared.meta_models import MetaModel
+from app.contexts.shared.meta_model import MetaModel
 
 
 def _to_utc(value: datetime) -> datetime:
@@ -17,7 +17,12 @@ def _to_utc(value: datetime) -> datetime:
 
 
 class MetaMapper:
-    """ORMエンティティのメタ情報をドメインモデルへ変換するクラス"""
+    """ORMエンティティのメタ情報をドメインモデルへ変換するクラス
+
+    Description:
+    - ORM モデルをドメインモデルに詰め替える処理のため、infrastructure に閉じ込める
+      （adapter の mapper コンポーネントはスキーマと DTO の変換を担う）
+    """
 
     @staticmethod
     def to_meta_model(entity: BaseEntity) -> MetaModel:

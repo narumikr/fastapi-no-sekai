@@ -3,13 +3,13 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.adapter.infrastructure.db.artist_entity import ArtistEntity
-from app.adapter.mappers.meta_mapper import MetaMapper
-from app.application.exceptions.application_error import (
+from app.adapter.infrastructure.db.meta_mapper import MetaMapper
+from app.application.exception.application_error import (
     ApplicationError,
     ApplicationErrorCode,
 )
 from app.contexts.artist.artist_error import ArtistDuplicateNameError, ArtistErrorCode
-from app.contexts.artist.artist_models import Artist, ArtistName
+from app.contexts.artist.artist_model import Artist, ArtistName
 from app.contexts.artist.artist_repository import ArtistRepository
 
 

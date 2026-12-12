@@ -1,13 +1,13 @@
 import logging
 from http import HTTPStatus
 
-from fastapi import FastAPI, Request
+from fastapi import Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.adapter.schemas.error_schema import ErrorDetail, ErrorResponse
-from app.application.exceptions.application_error import ApplicationError
+from app.adapter.schema.error_schema import ErrorDetail, ErrorResponse
+from app.application.exception.application_error import ApplicationError
 from app.contexts.shared.business_error import (
     BusinessError,
     ConflictError,
@@ -150,18 +150,3 @@ async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONR
     return _error_response(
         500, "INTERNAL_SERVER_ERROR", "予期しないエラーが発生しました。"
     )
-
-
-def setup_exception_handlers(app: FastAPI) -> None:
-    """例外ハンドラをアプリケーションに登録する
-
-    Description:
-    - `add_exception_handler` はハンドラの型を (Request, Exception) に固定するため、
-      具体的な例外型を受けるハンドラの登録には `typing.cast` が必要になる。
-      cast で型チェックを握りつぶさないよう `exception_handler` デコレータで登録する
-    """
-    app.exception_handler(BusinessError)(business_error_handler)
-    app.exception_handler(ApplicationError)(application_error_handler)
-    app.exception_handler(RequestValidationError)(request_validation_exception_handler)
-    app.exception_handler(StarletteHTTPException)(http_exception_handler)
-    app.exception_handler(Exception)(unhandled_exception_handler)

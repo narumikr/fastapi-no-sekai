@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from app.application.dtos.base_dtos import MetaDto
+from app.application.dto.meta_dto import MetaDto
 
 
 @dataclass(frozen=True)

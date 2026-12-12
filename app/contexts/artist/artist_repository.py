@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 
-from app.contexts.artist.artist_models import Artist, ArtistName
+from app.contexts.artist.artist_model import Artist, ArtistName
 
 
 class ArtistRepository(ABC):

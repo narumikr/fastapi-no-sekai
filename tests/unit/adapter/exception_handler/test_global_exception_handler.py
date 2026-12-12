@@ -6,7 +6,14 @@ from unittest.mock import Mock
 import pytest
 from fastapi.exceptions import RequestValidationError
 
-from app.application.exceptions.application_error import (
+from app.adapter.exception_handler.global_exception_handler import (
+    application_error_handler,
+    business_error_handler,
+    request_validation_exception_handler,
+    resolve_business_status,
+    unhandled_exception_handler,
+)
+from app.application.exception.application_error import (
     ApplicationError,
     ApplicationErrorCode,
 )
@@ -20,13 +27,6 @@ from app.contexts.shared.business_error import (
     ConflictError,
     NotFoundError,
     ValidationError,
-)
-from app.core.global_exception_filter import (
-    application_error_handler,
-    business_error_handler,
-    request_validation_exception_handler,
-    resolve_business_status,
-    unhandled_exception_handler,
 )
 
 
