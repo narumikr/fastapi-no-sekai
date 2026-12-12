@@ -18,7 +18,9 @@ from sqlalchemy import Engine, MetaData, create_engine, text
 from sqlalchemy.orm import Session, sessionmaker
 from testcontainers.postgres import PostgresContainer
 
-from app.core.config import TIMEZONE_NAME
+# アプリが DB セッションのタイムゾーン設定に依存せず、内部で UTC に正規化することを
+# 保証するため、テスト DB のセッションタイムゾーンはあえて UTC 以外にする。
+_TEST_DB_SESSION_TIMEZONE = "Asia/Tokyo"
 
 
 def _configure_docker_host_for_colima() -> None:
@@ -70,7 +72,7 @@ def _engine(_postgres_container: PostgresContainer) -> Engine:
     )
     engine = create_engine(
         url,
-        connect_args={"options": f"-c timezone={TIMEZONE_NAME}"},
+        connect_args={"options": f"-c timezone={_TEST_DB_SESSION_TIMEZONE}"},
     )
     Base.metadata.create_all(bind=engine)
     return engine

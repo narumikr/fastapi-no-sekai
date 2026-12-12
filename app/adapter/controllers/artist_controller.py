@@ -9,11 +9,16 @@ router = APIRouter()
 
 
 @router.post("", response_model=ArtistResponse, status_code=201)
-async def create_artist(
+def create_artist(
     request: CreateArtistRequest,
     usecase: ArtistUseCase = Depends(get_artist_usecase),
 ) -> ArtistResponse:
     """新規アーティストの登録エンドポイント
+
+    Description:
+    - ユースケースは同期の DB I/O を行うため、`async def` ではなく `def` で定義する。
+      FastAPI が threadpool で実行するため、イベントループをブロックしない。
+    - `async def` にする場合は、ユースケース以下を AsyncSession で非同期化すること。
 
     Args:
     - request: CreateArtistRequest - アーティスト作成のためのリクエストボディ

@@ -14,7 +14,15 @@ _SAVED_ID = 42
 
 
 class _FakeArtistRepository(ArtistRepository):
+    def __init__(self, existing_names: set[str] | None = None):
+        self.existing_names = existing_names or set()
+        self.save_called = False
+
+    def exists_by_artist_name(self, artist_name: str) -> bool:
+        return artist_name in self.existing_names
+
     def save_artist(self, artist: Artist) -> Artist:
+        self.save_called = True
         return Artist(
             id=_SAVED_ID,
             artist_name=artist.artist_name,
@@ -32,8 +40,8 @@ class _FakeArtistRepository(ArtistRepository):
 
 
 class _FakeUnitOfWork(UnitOfWork):
-    def __init__(self):
-        self.artists = _FakeArtistRepository()
+    def __init__(self, existing_names: set[str] | None = None):
+        self.artists: _FakeArtistRepository = _FakeArtistRepository(existing_names)
         self.commit_called = False
 
     def commit(self) -> None:
@@ -109,3 +117,26 @@ class TestCreateArtistUseCaseLogging:
             if r.levelno == logging.INFO and "完了" in r.getMessage()
         ]
         assert complete_logs == []
+
+
+class TestCreateArtistUseCaseDuplicateName:
+    def test_同名のアーティストが存在するとき重複例外が発生し保存されない(self):
+        from app.contexts.artist.artist_exception import ArtistDuplicateNameException
+
+        uow = _FakeUnitOfWork(existing_names={"Leo/need"})
+        usecase = ArtistUseCase(uow)
+
+        with pytest.raises(ArtistDuplicateNameException):
+            usecase.create_artist_usecase(CreateArtistCommand(artist_name="Leo/need"))
+
+        assert uow.artists.save_called is False
+        assert uow.commit_called is False
+
+    def test_同名のアーティストが存在しないとき保存してコミットされる(self):
+        uow = _FakeUnitOfWork(existing_names={"MORE MORE JUMP!"})
+        usecase = ArtistUseCase(uow)
+
+        usecase.create_artist_usecase(CreateArtistCommand(artist_name="Leo/need"))
+
+        assert uow.artists.save_called is True
+        assert uow.commit_called is True

@@ -77,3 +77,34 @@ class TestSetupLogging:
         formatter = stream_handlers[0].formatter
         assert formatter is not None
         assert formatter._fmt == LOGGING_CONFIG["formatters"]["default"]["format"]
+
+
+class TestDisplayTimezoneFormatter:
+    """ログの日時が APP_TIMEZONE で表示されることを確認する"""
+
+    def _record(self, created: float) -> logging.LogRecord:
+        record = logging.LogRecord("app", logging.INFO, __file__, 0, "msg", None, None)
+        record.created = created
+        return record
+
+    def test_設定したタイムゾーンで日時が表示される(
+        self, monkeypatch: pytest.MonkeyPatch
+    ):
+        from zoneinfo import ZoneInfo
+
+        monkeypatch.setattr(logging_config, "DISPLAY_TIMEZONE", ZoneInfo("Asia/Tokyo"))
+        formatter = logging_config.DisplayTimezoneFormatter(
+            datefmt=LOGGING_CONFIG["formatters"]["default"]["datefmt"]
+        )
+        # 2026-12-12 00:00:00 UTC
+        record = self._record(1_797_033_600.0)
+
+        assert formatter.formatTime(record, formatter.datefmt) == (
+            "2026-12-12 09:00:00 JST"
+        )
+
+    def test_setup_logging_で_DisplayTimezoneFormatter_が適用される(self):
+        setup_logging()
+        app_logger = logging.getLogger("app")
+        formatters = [h.formatter for h in app_logger.handlers]
+        assert any(type(f).__name__ == "DisplayTimezoneFormatter" for f in formatters)

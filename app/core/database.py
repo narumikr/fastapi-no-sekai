@@ -5,8 +5,6 @@ from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.core.config import TIMEZONE_NAME
-
 load_dotenv()
 
 DATABASE_URL = (
@@ -14,10 +12,9 @@ DATABASE_URL = (
     f"@{os.getenv('DATABASE_HOST')}:{os.getenv('DATABASE_PORT')}/{os.getenv('DATABASE_NAME')}"
 )
 
-engine = create_engine(
-    DATABASE_URL,
-    connect_args={"options": f"-c timezone={TIMEZONE_NAME}"},
-)
+# DB 固有の接続オプション（セッションタイムゾーン等）は指定しない。
+# DB から読み出した日時の UTC 正規化は infrastructure のマッパーで行う。
+engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 

@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta
+
 from fastapi.testclient import TestClient
 
 
@@ -46,3 +48,11 @@ class TestCreateArtist:
         assert response.status_code == 409
         body = response.json()
         assert body["code"] == "DUPLICATE_NAME"
+
+    def test_メタ情報の日時はUTCで返る(self, client: TestClient):
+        response = client.post("/artists", json={"artist_name": "Leo/need"})
+
+        meta_info = response.json()["meta_info"]
+        for key in ("created_at", "last_updated_at"):
+            value = datetime.fromisoformat(meta_info[key])
+            assert value.utcoffset() == timedelta(0)

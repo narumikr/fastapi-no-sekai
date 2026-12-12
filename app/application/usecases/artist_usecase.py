@@ -5,6 +5,7 @@ from app.application.dtos.artist_dtos import ArtistDto
 from app.application.mappers.artist_mapper import ArtistMapper
 from app.application.unit_of_work import UnitOfWork
 from app.contexts.artist.artist_models import Artist
+from app.contexts.artist.artist_service import ArtistService
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +37,11 @@ class ArtistUseCase:
         new_artist = Artist.create_new_artist(
             artist_name=artist.artist_name,
             unit_name=artist.unit_name,
+        )
+        ArtistService.ensure_artist_name_is_unique(
+            is_name_taken=self.unit_of_work.artists.exists_by_artist_name(
+                new_artist.artist_name
+            )
         )
         saved_artist = self.unit_of_work.artists.save_artist(new_artist)
         self.unit_of_work.commit()

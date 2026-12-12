@@ -1,13 +1,8 @@
-from psycopg2.errors import UniqueViolation
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy import exists, select
 from sqlalchemy.orm import Session
 
 from app.adapter.infrastructure.db.artist_entity import ArtistEntity
 from app.adapter.mappers.meta_mapper import MetaMapper
-from app.contexts.artist.artist_exception import (
-    ArtistDuplicateNameException,
-    ArtistError,
-)
 from app.contexts.artist.artist_models import Artist
 from app.contexts.artist.artist_repository import ArtistRepository
 
@@ -17,13 +12,28 @@ class ArtistRepositoryImpl(ArtistRepository):
 
     Description:
     - アーティストの永続化や取得に関する具体的な実装を提供するクラス
+    - 特定の DB ドライバ（psycopg2 等）の例外や関数には依存しない
     """
 
     def __init__(self, db: Session):
         self.db = db
 
+    def exists_by_artist_name(self, artist_name: str) -> bool:
+        """アーティスト名の存在判定の具体的な実装
+
+        Description:
+        - ユニーク制約と整合させるため、論理削除済みのレコードも判定対象に含める
+        """
+        stmt = select(exists().where(ArtistEntity.artist_name == artist_name))
+        return bool(self.db.scalar(stmt))
+
     def save_artist(self, artist: Artist) -> Artist:
         """アーティストを永続化するための具体的な実装
+
+        Description:
+        - 重複チェックはユースケースで事前に行う。
+          同時登録などで DB のユニーク制約に違反した場合は IntegrityError がそのまま
+          送出され、GlobalExceptionFilter で 500 として扱われる（最後の安全網）。
 
         Args:
         - artist: Artist - 永続化するアーティストのドメインモデル
@@ -36,13 +46,7 @@ class ArtistRepositoryImpl(ArtistRepository):
             unit_name=artist.unit_name,
         )
         self.db.add(artist_entity)
-        try:
-            self.db.flush()
-        except IntegrityError as e:
-            if isinstance(e.orig, UniqueViolation):
-                raise ArtistDuplicateNameException(ArtistError.DUPLICATE_NAME) from e
-            raise
-
+        self.db.flush()
         self.db.refresh(artist_entity)
         meta_info = MetaMapper.to_meta_model(artist_entity)
 
