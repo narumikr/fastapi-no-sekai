@@ -20,9 +20,11 @@ async def lifespan(_: FastAPI):
     if os.getenv("DATABASE_SYNC", "false").lower() == "true":
         import app.adapter.infrastructure.db  # noqa: F401
 
-        Base.metadata.create_all(bind=engine)
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
         logger.info("データベーススキーマを同期しました")
     yield
+    await engine.dispose()
     logger.info("アプリケーションを終了します")
 
 

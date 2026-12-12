@@ -1,6 +1,6 @@
-from app.contexts.artist.artist_exception import (
-    ArtistDuplicateNameException,
-    ArtistError,
+from app.contexts.artist.artist_error import (
+    ArtistDuplicateNameError,
+    ArtistErrorCode,
 )
 
 
@@ -21,7 +21,7 @@ class ArtistService:
         - is_name_taken: bool - 同名のアーティストが既に存在するか
 
         Raises:
-        - ArtistDuplicateNameException: 同名のアーティストが既に存在する場合
+        - ArtistDuplicateNameError: 同名のアーティストが既に存在する場合
         """
         if is_name_taken:
-            raise ArtistDuplicateNameException(ArtistError.DUPLICATE_NAME)
+            raise ArtistDuplicateNameError(ArtistErrorCode.DUPLICATE_NAME)

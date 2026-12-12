@@ -1,12 +1,12 @@
 from fastapi import Depends
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.adapter.infrastructure.sqlalchemy_unit_of_work import SqlAlchemyUnitOfWork
 from app.application.usecases.artist_usecase import ArtistUseCase
 from app.core.database import get_db
 
 
-def get_artist_usecase(db: Session = Depends(get_db)) -> ArtistUseCase:
+def get_artist_usecase(db: AsyncSession = Depends(get_db)) -> ArtistUseCase:
     """ArtistUseCase の DI ファクトリ関数
 
     Description:
